@@ -1,11 +1,11 @@
-import type { ServiceDetail } from "@/types/content";
+﻿import type { ServiceDetail } from "@/types/content";
 
 export const serviceDetails: ServiceDetail[] = [
   {
     slug: "branding",
     title: "Branding",
     summary: "Build a clear, consistent identity across every customer touchpoint.",
-    image: "/images/service-branding.webp",
+    image: "/images/service-branding-v2.webp",
     heroTitle: "Make your brand feel unmistakably yours.",
     intro: "A useful brand identity gives people a clear way to recognize and understand your business. We shape the strategy and visual system together, so the result can carry across your website, products and communications.",
     benefits: [
@@ -32,7 +32,7 @@ export const serviceDetails: ServiceDetail[] = [
     slug: "ui-ux-design",
     title: "UI/UX Design",
     summary: "Turn user insight into interfaces that feel clear and intuitive.",
-    image: "/images/service-ui-ux.webp",
+    image: "/images/service-ui-ux-v2.webp",
     heroTitle: "Make complex digital journeys feel clear.",
     intro: "Good interface design starts with the people using it and the tasks they need to complete. We connect research, structure and visual design to make digital products easier to understand and use.",
     benefits: [
@@ -59,9 +59,9 @@ export const serviceDetails: ServiceDetail[] = [
     slug: "web-development",
     title: "Web Development",
     summary: "Create responsive websites and commerce experiences for real business needs.",
-    image: "/images/service-web-development.webp",
+    image: "/images/service-web-development-v2.webp",
     heroTitle: "A website built around the way your business works.",
-    intro: "A website needs to do more than look considered. We bring structure, content, design and engineering together to create responsive experiences on platforms that match the brief—from WordPress and commerce builds to custom web applications.",
+    intro: "A website needs to do more than look considered. We bring structure, content, design and engineering together to create responsive experiences on platforms that match the briefâ€”from WordPress and commerce builds to custom web applications.",
     benefits: [
       { title: "A stronger first impression", description: "Present the business with clear structure, purposeful content and a considered interface." },
       { title: "A practical platform fit", description: "Choose a content or commerce foundation around the features and workflows the project needs." },
@@ -86,8 +86,8 @@ export const serviceDetails: ServiceDetail[] = [
     slug: "mobile-app",
     title: "Mobile App Development",
     summary: "Design and build connected mobile products for iOS and Android.",
-    image: "/images/service-mobile-app.webp",
-    heroTitle: "Put useful experiences in people’s hands.",
+    image: "/images/service-mobile-app-v2.webp",
+    heroTitle: "Put useful experiences in peopleâ€™s hands.",
     intro: "A mobile product has to work in the moments and contexts where people use it. We bring mobile interface design, application development and the supporting integrations into one considered delivery process.",
     benefits: [
       { title: "Journeys designed for mobile", description: "Plan navigation and interactions for smaller screens and touch use." },
@@ -113,9 +113,9 @@ export const serviceDetails: ServiceDetail[] = [
     slug: "seo",
     title: "SEO & Digital Marketing",
     summary: "Improve discoverability and connect digital activity to business goals.",
-    image: "/images/service-digital-marketing.webp",
+    image: "/images/service-digital-marketing-v2.webp",
     heroTitle: "Earn attention through useful, discoverable content.",
-    intro: "Search visibility is built through a combination of relevant content, sound technical foundations and consistent review. Webcrafting’s published SEO capability covers strategy, technical and on-page work, content optimization, and local and global search.",
+    intro: "Search visibility is built through a combination of relevant content, sound technical foundations and consistent review. Webcraftingâ€™s published SEO capability covers strategy, technical and on-page work, content optimization, and local and global search.",
     benefits: [
       { title: "Visibility with intent", description: "Align pages and content with what people are looking for at different stages." },
       { title: "A healthier technical base", description: "Identify site issues that can affect crawling, indexing, mobile use and performance." },

@@ -1,4 +1,4 @@
-import type { Insight } from "@/types/content";
+﻿import type { Insight } from "@/types/content";
 
 export const insights: Insight[] = [
   {
@@ -8,7 +8,7 @@ export const insights: Insight[] = [
     publishedAt: "09 Jan 2026",
     dateISO: "2026-01-09",
     readingTime: "4 min read",
-    image: "/images/insight-web-development.webp",
+    image: "/images/insight-web-development-v2.webp",
     href: "/insights/future-of-web-development-trends-2026",
     excerpt: "A look at the 2026 web development topics covered in the original Webcrafting article, including AI, performance, progressive web apps, composable architecture, voice interfaces, privacy, low-code and accessibility.",
     sections: [
@@ -29,7 +29,7 @@ export const insights: Insight[] = [
     publishedAt: "18 Jan 2026",
     dateISO: "2026-01-18",
     readingTime: "2 min read",
-    image: "/images/insight-performance.webp",
+    image: "/images/insight-performance-v2.webp",
     href: "/insights/high-performance-web-development-best-practices",
     excerpt: "A practical look at the decisions behind responsive, maintainable and performance-aware websites.",
     sections: [
@@ -45,7 +45,7 @@ export const insights: Insight[] = [
     publishedAt: "18 Jan 2026",
     dateISO: "2026-01-18",
     readingTime: "2 min read",
-    image: "/images/insight-ui-ux.webp",
+    image: "/images/insight-ui-ux-v2.webp",
     href: "/insights/ui-ux-design-drives-product-success",
     excerpt: "Research, useful prototypes and consistent interface patterns help teams solve the right product problem.",
     sections: [
@@ -61,7 +61,7 @@ export const insights: Insight[] = [
     publishedAt: "18 Jan 2026",
     dateISO: "2026-01-18",
     readingTime: "3 min read",
-    image: "/images/insight-seo.webp",
+    image: "/images/insight-seo-v2.webp",
     href: "/insights/why-seo-is-important-for-long-term-digital-marketing",
     excerpt: "Search visibility grows from relevant content, technical foundations and a steady cycle of measurement and improvement.",
     sections: [
