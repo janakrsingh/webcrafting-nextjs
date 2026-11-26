@@ -29,7 +29,7 @@ export const insights: Insight[] = [
     publishedAt: "18 Jan 2026",
     dateISO: "2026-01-18",
     readingTime: "2 min read",
-    image: "/images/insight-web-development.webp",
+    image: "/images/insight-performance.webp",
     href: "/insights/high-performance-web-development-best-practices",
     excerpt: "A practical look at the decisions behind responsive, maintainable and performance-aware websites.",
     sections: [

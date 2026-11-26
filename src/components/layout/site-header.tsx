@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -215,8 +216,7 @@ export function SiteHeader() {
     <div className="site-header-root" ref={rootRef}>
       <header className="site-header" ref={headerRef}>
         <Link className="brand-mark" href="/" aria-label="Webcrafting Digital Agency home">
-          <span className="brand-mark__name">webcrafting</span>
-          <span className="brand-mark__descriptor">Digital Agency</span>
+          <Image className="brand-mark__image" src="/icons/webcrafting-logo.svg" alt="" width={188} height={40} priority />
         </Link>
 
         <nav className="desktop-navigation" aria-label="Main navigation">

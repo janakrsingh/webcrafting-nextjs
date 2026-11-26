@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRef } from "react";
 import { navigationItems, serviceNavigationItems } from "@/data/navigation";
 import { useGSAP } from "@/hooks/use-gsap";
@@ -39,8 +40,7 @@ export function SiteFooter() {
 
       <div className={`site-footer__bottom${serviceNavigationItems.length > 5 ? " has-more-services" : ""}`}>
         <Link className="brand-mark brand-mark--footer" href="/" aria-label="Webcrafting Digital Agency home">
-          <span className="brand-mark__name">webcrafting</span>
-          <span className="brand-mark__descriptor">Digital Agency</span>
+          <Image className="brand-mark__image" src="/icons/webcrafting-logo-white.svg" alt="" width={188} height={40} />
         </Link>
 
         <div className="footer-link-group" data-motion="reveal">
