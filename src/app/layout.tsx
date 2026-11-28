@@ -1,55 +1,78 @@
-import type { Metadata } from "next";
-import "@fontsource-variable/inter/wght.css";
-import "@fontsource-variable/manrope/wght.css";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { JsonLd } from "@/components/seo/json-ld";
-import { absoluteUrl, defaultShareImage, siteName, siteUrl } from "@/lib/seo/site";
+import { MotionScope } from "@/components/motion/motion-scope";
+import { siteConfig } from "@/content/site-config";
+import { jsonLd } from "@/lib/seo";
 import "./globals.css";
-import "./inner-pages.css";
+
+const manrope = localFont({
+  src: "../../public/fonts/manrope-latin-wght.woff2",
+  variable: "--font-manrope",
+  display: "swap",
+  weight: "200 800",
+});
+
+const inter = localFont({
+  src: "../../public/fonts/inter-latin-wght.woff2",
+  variable: "--font-inter",
+  display: "swap",
+  weight: "100 900",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Webcrafting Digital Agency",
-    template: "%s | Webcrafting Digital Agency",
-  },
+  metadataBase: new URL(siteConfig.origin),
+  title: { default: siteConfig.metadata.title, template: `%s | ${siteConfig.shortName}` },
   description:
-    "Webcrafting Digital Agency designs and builds thoughtful digital experiences for businesses.",
-  robots: { index: true, follow: true },
+    siteConfig.metadata.description,
+  applicationName: siteConfig.name,
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   openGraph: {
     type: "website",
-    siteName,
     locale: "en_IN",
-    images: [{ url: absoluteUrl(defaultShareImage), alt: "Webcrafting Digital Agency project preview" }],
+    siteName: siteConfig.name,
+    title: siteConfig.metadata.openGraphTitle,
+    description: siteConfig.metadata.openGraphDescription,
+    url: `${siteConfig.origin}/`,
   },
   twitter: {
     card: "summary_large_image",
-    images: [{ url: absoluteUrl(defaultShareImage), alt: "Webcrafting Digital Agency project preview" }],
+    title: siteConfig.metadata.openGraphTitle,
+    description: siteConfig.metadata.openGraphDescription,
+    images: ["/images/projects/weeb-world.webp"],
   },
 };
 
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: siteName,
-  url: siteUrl,
-  logo: absoluteUrl("/icons/webcrafting-logo.svg"),
-  email: "hello@webcrafting.in",
-  telephone: "+91-98678-73814",
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#F5F3EF",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
-      <body>
-        <JsonLd data={organizationSchema} />
-        <a className="skip-link" href="#main-content">Skip to content</a>
+    <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
+      <body id="top">
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "@id": `${siteConfig.origin}/#organization`,
+          name: siteConfig.name,
+          url: siteConfig.origin,
+          email: siteConfig.contact.email,
+          telephone: siteConfig.contact.phoneDisplay,
+          description: siteConfig.description,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: siteConfig.location,
+            addressCountry: "IN",
+          },
+        })} />
         <SiteHeader />
-        {children}
-        <SiteFooter />
+        <div id="main-content">{children}</div>
+        <MotionScope preset="footer"><SiteFooter /></MotionScope>
       </body>
     </html>
   );

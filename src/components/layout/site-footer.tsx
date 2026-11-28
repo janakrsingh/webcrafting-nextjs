@@ -1,72 +1,53 @@
-"use client";
-
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
-import { useRef } from "react";
-import { navigationItems, serviceNavigationItems } from "@/data/navigation";
-import { useGSAP } from "@/hooks/use-gsap";
-import { addScopedScrollReveals } from "@/lib/gsap/animations";
-import { ArrowLink } from "@/components/ui/arrow-link";
+import { footerNavigation } from "@/content/navigation";
+import { siteConfig } from "@/content/site-config";
+import { ButtonLink } from "@/components/ui/button-link";
 
 export function SiteFooter() {
-  const footerRef = useRef<HTMLElement>(null);
-  useGSAP(
-    () => {
-      const footer = footerRef.current;
-      if (!footer) return;
-      return addScopedScrollReveals(footer);
-    },
-    { scope: footerRef },
-  );
-
   return (
-    <footer className="site-footer" ref={footerRef}>
-      <div className="site-footer__top">
-        <div className="site-footer__headline" data-motion="reveal">
-          <p className="eyebrow">Have a project in mind?</p>
-          <h2>Let&apos;s make something meaningful.</h2>
+    <footer className="site-footer">
+      <div className="site-footer__top page-gutter">
+        <div className="site-footer__identity">
+          <Link className="wordmark" href="/" aria-label="Webcrafting Digital Agency home">
+            <span className="wordmark__mark" aria-hidden="true">W</span>
+            <span>webcrafting</span>
+          </Link>
+          <p>{siteConfig.description}</p>
+          <ButtonLink
+            href={`mailto:${siteConfig.contact.email}`}
+            variant="secondary"
+            className="site-footer__cta"
+            icon={<ArrowUpRight aria-hidden="true" size={17} />}
+          >
+            Start a conversation
+          </ButtonLink>
         </div>
-        <ArrowLink className="footer-cta" href="/contact" data-motion="reveal">
-          Start a conversation
-        </ArrowLink>
+
+        <div className="site-footer__contact">
+          <h2>Get in touch</h2>
+          <a href={`tel:${siteConfig.contact.phoneHref}`}>{siteConfig.contact.phoneDisplay}</a>
+          <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
+        </div>
+
+        <nav className="site-footer__nav" aria-label="Footer navigation">
+          {Object.entries(footerNavigation).map(([group, items]) => (
+            <div key={group}>
+              <h2>{group}</h2>
+              {items.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
+            </div>
+          ))}
+        </nav>
       </div>
 
-      <div className="site-footer__contact" data-motion="reveal">
-        <a href="mailto:hello@webcrafting.in">hello@webcrafting.in</a>
-        <a href="tel:+919867873814">+91 98678 73814</a>
-      </div>
-
-      <div className="site-footer__rule" />
-
-      <div className={`site-footer__bottom${serviceNavigationItems.length > 5 ? " has-more-services" : ""}`}>
-        <Link className="brand-mark brand-mark--footer" href="/" aria-label="Webcrafting Digital Agency home">
-          <Image className="brand-mark__image" src="/icons/webcrafting-logo-white.svg" alt="" width={188} height={40} />
+      <div className="site-footer__bottom page-gutter">
+        <p>© {new Date().getFullYear()} {siteConfig.name}</p>
+        <nav className="site-footer__legal" aria-label="Legal navigation">
+          {footerNavigation.Legal.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
+        </nav>
+        <Link className="site-footer__top-link" href="#top" aria-label="Back to top">
+          Back to top <ArrowUpRight aria-hidden="true" size={15} />
         </Link>
-
-        <div className="footer-link-group" data-motion="reveal">
-          <h3>Explore</h3>
-          {navigationItems.map((item) => (
-            <Link href={item.href} key={item.href}>{item.label}</Link>
-          ))}
-        </div>
-
-        <div className="footer-link-group" data-motion="reveal">
-          <h3>Services</h3>
-          {serviceNavigationItems.slice(0, 5).map((item) => (
-            <Link href={item.href} key={item.href}>{item.label}</Link>
-          ))}
-        </div>
-
-        {serviceNavigationItems.length > 5 && <div className="footer-link-group" data-motion="reveal">
-          <h3>More services</h3>
-          {serviceNavigationItems.slice(5).map((item) => (
-            <Link href={item.href} key={item.href}>{item.label}</Link>
-          ))}
-        </div>}
-      </div>
-
-      <div className="site-footer__legal">
-        <p>© {new Date().getFullYear()} Webcrafting Digital Agency</p>
       </div>
     </footer>
   );

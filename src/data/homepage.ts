@@ -1,55 +1,94 @@
-export const agencyPrinciples = [
-  {
-    number: "01",
-    title: "Strategic thinking",
-    description: "Start with the audience, business context and the problem to solve.",
-  },
-  {
-    number: "02",
-    title: "Creative execution",
-    description: "Create a clear, distinctive experience grounded in the brand.",
-  },
-  {
-    number: "03",
-    title: "Technical expertise",
-    description: "Choose the right platform and build for the requirements at hand.",
-  },
-  {
-    number: "04",
-    title: "Business focus",
-    description: "Connect the design and functionality to the outcomes that matter.",
-  },
-  {
-    number: "05",
-    title: "Scalable development",
-    description: "Build a flexible foundation that can adapt as needs change.",
-  },
-  {
-    number: "06",
-    title: "Long-term support",
-    description: "Stay available for considered improvements and ongoing care.",
-  },
-];
+import { blogPosts, getBlogReadingTime } from "@/content/blog-posts";
+import { projects } from "@/content/projects";
+import { testimonials } from "@/content/testimonials";
+import { siteConfig } from "@/content/site-config";
 
-export const projectProcess = [
-  { number: "01", title: "Discovery & Strategy", description: "Align on goals, audience and scope." },
-  { number: "02", title: "Design & Prototyping", description: "Explore the structure and experience before build." },
-  { number: "03", title: "Development", description: "Build the approved experience and functionality." },
-  { number: "04", title: "Testing & QA", description: "Review usability, responsive behavior and quality." },
-  { number: "05", title: "Launch & Support", description: "Prepare for release and provide continued support." },
-];
-
-export const technologies = [
-  "WordPress",
-  "WooCommerce",
-  "Shopify",
-  "React",
-  "Next.js",
-  "Laravel",
-  "Node.js",
-  "PHP",
-  "MySQL",
-  "JavaScript",
-  ".NET",
-  "HTML",
-];
+export const homepageContent = {
+  hero: {
+    eyebrow: "Independent digital agency · Mumbai",
+    title: "Digital experiences. Built to move businesses forward.",
+    description:
+      "We design and develop meaningful digital experiences that help ambitious businesses build, grow and stand out.",
+    primaryAction: { label: "Explore Our Work", href: "#selected-work" },
+    secondaryAction: { label: "Start a Project", href: `mailto:${siteConfig.contact.email}` },
+  },
+  introduction: {
+    eyebrow: "A little about us",
+    statementLead: "Designing for",
+    statementAccent: "the next move.",
+    body:
+      "At Webcrafting Digital Agency, we design digital products and websites that turn ideas into meaningful brand experiences. We bring design, technology and strategy together to help businesses connect, engage and grow.",
+    link: { label: "More about Webcrafting", href: "/about/" },
+  },
+  selectedProjects: projects,
+  reasons: [
+    {
+      title: "Professional expertise",
+      body:
+        "A team specializing in design, development and user experience brings visual clarity and technical strength to every project.",
+    },
+    {
+      title: "Customized solutions",
+      body:
+        "We shape functionality, design and performance around each business goal and brand.",
+    },
+    {
+      title: "Scalable architecture",
+      body:
+        "Flexible solutions are built to grow with your business and support future enhancements.",
+    },
+    {
+      title: "User-centric approach",
+      body:
+        "Intuitive navigation and seamless experiences help visitors stay engaged and move forward.",
+    },
+    {
+      title: "Results-driven development",
+      body:
+        "Features and functionality are planned around clear business objectives.",
+    },
+  ],
+  process: [
+    {
+      title: "Discovery & Strategy",
+      body: "We understand your goals, audience and challenges to define a clear roadmap.",
+    },
+    {
+      title: "Design",
+      body: "We craft intuitive, visually engaging designs that reflect your brand and improve the user experience.",
+    },
+    {
+      title: "Development",
+      body: "We build fast, scalable and secure solutions using modern technologies and best practices.",
+    },
+    {
+      title: "QA Testing",
+      body: "We test performance, usability and compatibility across the experience.",
+    },
+    {
+      title: "Launch",
+      body: "We deploy with care and continue to support the work after launch.",
+    },
+  ],
+  technologies: [
+    "WordPress",
+    "Shopify",
+    "JavaScript",
+    "Microsoft",
+    "HTML",
+    "WooCommerce",
+    "Android",
+    "Apple",
+    "React",
+  ],
+  testimonials,
+  insights: blogPosts.filter((post) => post.coverImage).slice(0, 3).map((post) => ({
+    title: post.title,
+    category: post.category,
+    date: post.dateLabel,
+    readTime: getBlogReadingTime(post),
+    href: `/${post.slug}/`,
+    image: post.coverImage as string,
+    imageAlt: post.coverImageAlt,
+  })),
+} as const;

@@ -1,14 +1,18 @@
 import type { MetadataRoute } from "next";
-import { insights } from "@/data/insights";
-import { projects } from "@/data/projects";
-import { serviceDetails } from "@/data/service-details";
-import { absoluteUrl } from "@/lib/seo/site";
+import { blogPosts } from "@/content/blog-posts";
+import { services } from "@/content/services";
+import { siteConfig } from "@/content/site-config";
+
+const staticPaths = [
+  "/", "/about/", "/services/", "/clients/", "/insights/",
+  "/category/development/", "/contact/",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = [
-    "", "/about-us", "/services", ...serviceDetails.map((service) => `/services/${service.slug}`),
-    "/portfolio", ...projects.map((project) => `/portfolio/${project.slug}`),
-    "/insights", ...insights.map((post) => `/insights/${post.slug}`), "/contact",
+  const paths = [
+    ...staticPaths,
+    ...services.map((service) => service.href),
+    ...blogPosts.map((post) => `/${post.slug}/`),
   ];
-  return pages.map((path) => ({ url: absoluteUrl(path || "/"), changeFrequency: path.startsWith("/insights/") ? "monthly" : "yearly" }));
+  return paths.map((path) => ({ url: new URL(path, siteConfig.origin).toString() }));
 }

@@ -1,321 +1,230 @@
 "use client";
 
+import { ArrowDown, ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { navigationItems, serviceNavigationItems } from "@/data/navigation";
-import { useGSAP, gsap, ScrollTrigger } from "@/hooks/use-gsap";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { ArrowLink } from "@/components/ui/arrow-link";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { headerCtaLabel, mainNavigation } from "@/content/navigation";
+import { siteConfig } from "@/content/site-config";
+import { gsap, ScrollTrigger } from "@/lib/gsap/register";
+import { useGSAP } from "@/lib/gsap/use-gsap";
+import { motionTiming } from "@/lib/gsap/timing";
 
-function isActivePath(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+const serviceNavigation = mainNavigation.find((item) => item.label === "Services")?.children ?? [];
+const serviceOverviewHref = mainNavigation.find((item) => item.label === "Services")?.href ?? "/services/";
+const primaryNavigation = mainNavigation.filter((item) => item.label !== "Services");
+
+function normalizePath(path: string) {
+  if (path === "/") return "/";
+  return `/${path.split("/").filter(Boolean).join("/")}/`;
+}
+
+function isCurrentPath(pathname: string, href: string, exact = false) {
+  const current = normalizePath(pathname);
+  const destination = normalizePath(href);
+  return exact || destination === "/"
+    ? current === destination
+    : current === destination || current.startsWith(destination);
+}
+
+function SiteHeaderContents({ pathname }: { pathname: string }) {
+  const headerRef = useRef<HTMLElement>(null);
+  const serviceButtonRef = useRef<HTMLButtonElement>(null);
+  const firstServiceLinkRef = useRef<HTMLAnchorElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const scrolledRef = useRef(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const closeMenus = useCallback((returnFocus = false) => {
+    setMenuOpen(false);
+    setServicesOpen(false);
+    if (returnFocus) {
+      requestAnimationFrame(() => menuToggleRef.current?.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen && !servicesOpen) return;
+
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenus(menuOpen);
+        if (!menuOpen) requestAnimationFrame(() => serviceButtonRef.current?.focus());
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen, servicesOpen, closeMenus]);
+
+  useGSAP(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const setScrollState = (next: boolean) => {
+      if (next === scrolledRef.current) return;
+      scrolledRef.current = next;
+      setScrolled(next);
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.to(header, {
+        backgroundColor: next ? "#ffffff" : "#f5f3ef",
+        boxShadow: next ? "0 6px 24px rgba(23, 23, 23, 0.06)" : "0 0 0 rgba(23, 23, 23, 0)",
+        duration: reduceMotion ? 0 : motionTiming.interaction,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+    };
+
+    const trigger = ScrollTrigger.create({
+      start: 24,
+      onEnter: () => setScrollState(true),
+      onLeaveBack: () => setScrollState(false),
+    });
+
+    return () => trigger.kill();
+  }, { scope: headerRef });
+
+  useGSAP(() => {
+    const header = headerRef.current;
+    if (!header || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    if (servicesOpen) {
+      const menu = header.querySelector<HTMLElement>(".services-mega");
+      if (menu) {
+        gsap.fromTo(menu, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: motionTiming.interaction, ease: motionTiming.ease });
+        gsap.from(menu.querySelectorAll(".services-mega__list li"), {
+          y: 8,
+          opacity: 0,
+          duration: motionTiming.reveal,
+          stagger: 0.035,
+          delay: 0.04,
+          ease: "power2.out",
+        });
+      }
+    }
+
+    if (menuOpen) {
+      const navItems = header.querySelectorAll<HTMLElement>(".site-nav > .nav-service-wrap, .site-nav > .site-nav__link, .site-nav > .header-cta");
+        gsap.from(navItems, { y: 8, autoAlpha: 0, duration: motionTiming.reveal, stagger: 0.035, ease: motionTiming.ease });
+    }
+  }, { scope: headerRef, dependencies: [menuOpen, servicesOpen], revertOnUpdate: true });
+
+  const onServicesKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === "ArrowDown" && !servicesOpen) {
+      event.preventDefault();
+      setServicesOpen(true);
+      // Wait for React to commit the expanded menu before moving focus into it.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => firstServiceLinkRef.current?.focus());
+      });
+    }
+  };
+
+  const servicesActive = normalizePath(pathname).startsWith("/services/");
+
+  return (
+    <>
+      <a href="#main-content" className="skip-link">Skip to content</a>
+      <header
+        ref={headerRef}
+        className="site-header page-gutter"
+        data-scrolled={scrolled}
+        data-menu-open={menuOpen}
+      >
+        <Link
+          className="wordmark"
+          href="/"
+          aria-current={isCurrentPath(pathname, "/", true) ? "page" : undefined}
+          onClick={() => closeMenus()}
+        >
+          <span className="wordmark__mark" aria-hidden="true">W</span>
+          <span>webcrafting</span>
+        </Link>
+
+        <nav id="main-navigation" className="site-nav" aria-label="Main navigation" data-open={menuOpen}>
+          <div className="nav-service-wrap">
+            <button
+              ref={serviceButtonRef}
+              className="site-nav__link site-nav__service-button"
+              type="button"
+              aria-expanded={servicesOpen}
+              aria-controls="services-menu"
+              data-active={servicesActive}
+              onClick={() => setServicesOpen((open) => !open)}
+              onKeyDown={onServicesKeyDown}
+            >
+              Services <ArrowDown aria-hidden="true" size={14} />
+            </button>
+            <div
+              id="services-menu"
+              className="services-mega"
+              data-open={servicesOpen}
+              aria-label="Services"
+              inert={!servicesOpen}
+            >
+              <div className="services-mega__intro">
+                <Link className="services-mega__eyebrow" href={serviceOverviewHref} onClick={() => closeMenus()}>All services</Link>
+                <p>Innovative digital experiences designed by our experts.</p>
+              </div>
+              <ul className="services-mega__list">
+                {serviceNavigation.map((service, index) => (
+                  <li key={service.href}>
+                    <Link
+                      ref={index === 0 ? firstServiceLinkRef : undefined}
+                      className="services-mega__link"
+                      href={service.href}
+                      aria-current={isCurrentPath(pathname, service.href) ? "page" : undefined}
+                      onClick={() => closeMenus()}
+                    >
+                      <span className="services-mega__index">0{index + 1}</span>
+                      <span className="services-mega__title">{service.label}</span>
+                      <ArrowUpRight aria-hidden="true" size={17} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          {primaryNavigation.map((item) => (
+            <Link
+              className="site-nav__link"
+              href={item.href}
+              key={item.label}
+              aria-current={isCurrentPath(pathname, item.href) ? "page" : undefined}
+              onClick={() => closeMenus()}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <a className="header-cta" href={`mailto:${siteConfig.contact.email}`} onClick={() => closeMenus()}>
+            {headerCtaLabel} <ArrowUpRight aria-hidden="true" size={16} />
+          </a>
+        </nav>
+
+        <button
+          ref={menuToggleRef}
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          onClick={() => {
+            setServicesOpen(false);
+            setMenuOpen((open) => !open);
+          }}
+        >
+          {menuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+        </button>
+      </header>
+    </>
+  );
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const menuPanelRef = useRef<HTMLDivElement>(null);
-  const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
-  const menuToggleRef = useRef<HTMLButtonElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuClosing, setMenuClosing] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const reducedMotion = useReducedMotion();
-
-  const closeMenu = useCallback(() => {
-    setServicesOpen(false);
-    setMenuClosing(true);
-  }, []);
-
-  useGSAP(
-    () => {
-      const header = headerRef.current;
-      if (!header) return;
-
-      const enterScrolledState = () => {
-        header.classList.add("site-header--scrolled");
-        gsap.to(header, {
-          paddingTop: 10,
-          paddingBottom: 10,
-          backgroundColor: "rgba(245, 243, 239, 0.96)",
-          boxShadow: "0 1px 0 rgba(23, 23, 23, 0.08)",
-          duration: reducedMotion ? 0 : 0.24,
-          ease: "power2.out",
-          overwrite: true,
-        });
-      };
-
-      const leaveScrolledState = () => {
-        header.classList.remove("site-header--scrolled");
-        gsap.to(header, {
-          paddingTop: 18,
-          paddingBottom: 18,
-          backgroundColor: "rgba(245, 243, 239, 0)",
-          boxShadow: "0 1px 0 rgba(23, 23, 23, 0)",
-          duration: reducedMotion ? 0 : 0.24,
-          ease: "power2.out",
-          overwrite: true,
-        });
-      };
-
-      const trigger = ScrollTrigger.create({
-        start: 32,
-        onEnter: enterScrolledState,
-        onLeaveBack: leaveScrolledState,
-      });
-
-      if (window.scrollY > 32) enterScrolledState();
-      return () => trigger.kill();
-    },
-    { scope: rootRef, dependencies: [reducedMotion], revertOnUpdate: true },
-  );
-
-  useGSAP(
-    () => {
-      const panel = menuPanelRef.current;
-      if (!panel || !menuOpen) return;
-
-      const links = panel.querySelectorAll<HTMLElement>("[data-menu-item]");
-
-      if (reducedMotion) {
-        if (menuClosing) {
-          setMenuOpen(false);
-          setMenuClosing(false);
-          requestAnimationFrame(() => menuToggleRef.current?.focus());
-        } else {
-          gsap.set(panel, { autoAlpha: 1 });
-          gsap.set(links, { y: 0, autoAlpha: 1 });
-          requestAnimationFrame(() => firstMobileLinkRef.current?.focus());
-        }
-        return;
-      }
-
-      if (menuClosing) {
-        gsap.to(links, {
-          y: -14,
-          autoAlpha: 0,
-          duration: 0.18,
-          stagger: { each: 0.025, from: "end" },
-          ease: "power2.in",
-        });
-        gsap.to(panel, {
-          autoAlpha: 0,
-          duration: 0.28,
-          delay: 0.08,
-          ease: "power2.inOut",
-          onComplete: () => {
-            setMenuOpen(false);
-            setMenuClosing(false);
-            requestAnimationFrame(() => menuToggleRef.current?.focus());
-          },
-        });
-        return;
-      }
-
-      gsap.set(panel, { autoAlpha: 1 });
-      gsap.fromTo(
-        links,
-        { y: 22, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.42,
-          stagger: 0.045,
-          ease: "power3.out",
-          clearProps: "transform",
-        },
-      );
-      requestAnimationFrame(() => firstMobileLinkRef.current?.focus());
-    },
-    { scope: rootRef, dependencies: [menuOpen, menuClosing, reducedMotion], revertOnUpdate: true },
-  );
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeMenu();
-        return;
-      }
-
-      if (event.key !== "Tab" || !menuPanelRef.current) return;
-      const focusable = Array.from(
-        menuPanelRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((element) => element.offsetParent !== null);
-      if (focusable.length === 0) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen, closeMenu]);
-
-  useEffect(() => {
-    const desktopQuery = window.matchMedia("(min-width: 981px)");
-    const closeMobileMenuOnDesktop = (event: MediaQueryListEvent) => {
-      if (!event.matches) return;
-      setMenuOpen(false);
-      setMenuClosing(false);
-      setServicesOpen(false);
-    };
-
-    desktopQuery.addEventListener("change", closeMobileMenuOnDesktop);
-    return () => desktopQuery.removeEventListener("change", closeMobileMenuOnDesktop);
-  }, []);
-
-  useEffect(() => {
-    if (!servicesOpen) return;
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setServicesOpen(false);
-    };
-    const closeOnOutsideClick = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setServicesOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", closeOnEscape);
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-    };
-  }, [servicesOpen]);
-
-  const openMenu = () => {
-    setMenuClosing(false);
-    setMenuOpen(true);
-  };
-
-  const toggleServices = () => setServicesOpen((isOpen) => !isOpen);
-
-  return (
-    <div className="site-header-root" ref={rootRef}>
-      <header className="site-header" ref={headerRef}>
-        <Link className="brand-mark" href="/" aria-label="Webcrafting Digital Agency home">
-          <Image className="brand-mark__image" src="/icons/webcrafting-logo.svg" alt="" width={188} height={40} priority />
-        </Link>
-
-        <nav className="desktop-navigation" aria-label="Main navigation">
-          {navigationItems.map((item) => (
-            <div className="desktop-navigation__item" key={item.href}>
-              <Link
-                className={`navigation-link${isActivePath(pathname, item.href) ? " is-active" : ""}`}
-                href={item.href}
-                aria-current={pathname === item.href ? "page" : undefined}
-                onClick={() => setServicesOpen(false)}
-              >
-                {item.label}
-              </Link>
-              {item.label === "Services" && (
-                <button
-                  aria-label="Toggle services menu"
-                  aria-expanded={servicesOpen}
-                  aria-controls="desktop-services-panel"
-                  className={`services-toggle${servicesOpen ? " is-open" : ""}`}
-                  onClick={toggleServices}
-                  type="button"
-                >
-                  <ChevronDown size={14} strokeWidth={1.7} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          ))}
-        </nav>
-
-        <ArrowLink className="header-cta" href="/contact" variant="text">
-          Let&apos;s Talk
-        </ArrowLink>
-
-        <button
-          className="mobile-menu-toggle"
-          type="button"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation-panel"
-          onClick={menuOpen ? closeMenu : openMenu}
-          ref={menuToggleRef}
-        >
-          {menuOpen && !menuClosing ? <X size={23} /> : <Menu size={23} />}
-        </button>
-
-        {servicesOpen && (
-          <div className="services-panel" id="desktop-services-panel">
-            <div className="services-panel__intro">
-              <span className="eyebrow">What we do</span>
-              <p>Design, technology and growth for ambitious businesses.</p>
-            </div>
-            <div className="services-panel__links">
-              {serviceNavigationItems.map((item, index) => (
-                <Link href={item.href} key={item.href} onClick={() => setServicesOpen(false)}>
-                  <span className="services-panel__number">0{index + 1}</span>
-                  <span>{item.label}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </header>
-
-      <div
-        className={`mobile-navigation${menuOpen ? " is-open" : ""}`}
-        id="mobile-navigation-panel"
-        ref={menuPanelRef}
-        aria-hidden={!menuOpen}
-        inert={!menuOpen}
-      >
-        <nav className="mobile-navigation__links" aria-label="Mobile navigation">
-          {navigationItems.map((item, index) => (
-            <Link
-              data-menu-item
-              href={item.href}
-              key={item.href}
-              ref={index === 0 ? firstMobileLinkRef : undefined}
-              aria-current={pathname === item.href ? "page" : undefined}
-              onClick={closeMenu}
-            >
-              <span className="mobile-navigation__number">0{index + 1}</span>
-              <span>{item.label}</span>
-              {item.label === "Services" && <ChevronDown size={18} aria-hidden="true" />}
-            </Link>
-          ))}
-          <div className="mobile-navigation__services" data-menu-item>
-            <p>Explore services</p>
-            {serviceNavigationItems.map((item) => (
-              <Link href={item.href} key={item.href} onClick={closeMenu}>
-                {item.label}
-              </Link>
-            ))}
-          </div>
-          <Link className="mobile-navigation__cta" data-menu-item href="/contact" onClick={closeMenu}>
-            Let&apos;s Talk <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
-        </nav>
-      </div>
-    </div>
-  );
+  return <SiteHeaderContents key={pathname} pathname={pathname} />;
 }

@@ -1,35 +1,38 @@
 {
-  "name": "webcrafting-digital-agency",
-  "version": "0.1.0",
+  "name": "webcrafting-website",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "validate:content": "node scripts/validate-content.cjs",
+    "prebuild": "npm run validate:content",
     "build": "next build",
     "start": "next start",
+    "test:enquiry:e2e": "npm run build && node scripts/test-enquiry-e2e.cjs",
+    "test:seo": "npm run build && node scripts/test-seo.cjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test:contact": "node --test tests/contact-handler.test.mjs",
-    "test:seo": "node tests/seo-smoke.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/manrope": "^5.3.0",
     "@gsap/react": "^2.1.2",
-    "gsap": "^3.14.2",
-    "lucide-react": "^0.577.0",
-    "next": "^16.4.6",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-hook-form": "^7.71.2",
-    "zod": "^4.3.6"
+    "@hookform/resolvers": "^7.0.9",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.81.0",
+    "next": "^16.4.0",
+    "nodemailer": "^10.6.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-hook-form": "^7.92.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^24.10.1",
+    "@types/node": "^24.10.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
-    "eslint": "^9.39.1",
-    "eslint-config-next": "^16.4.6",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.0",
+    "smtp-server": "^3.21.7",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   }
