@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "validate:content": "node scripts/validate-content.cjs",
     "prebuild": "npm run validate:content",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "test:enquiry:e2e": "npm run build && node scripts/test-enquiry-e2e.cjs",
     "test:seo": "npm run build && node scripts/test-seo.cjs",
